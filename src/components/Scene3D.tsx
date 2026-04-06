@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo } from "react";
+import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, MeshDistortMaterial } from "@react-three/drei";
 import * as THREE from "three";
@@ -31,17 +31,25 @@ function AnimatedSphere() {
   );
 }
 
+function seededRandom(seed: number) {
+  const x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
+function generatePositions(count: number) {
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (seededRandom(i * 3 + 1) - 0.5) * 15;
+    pos[i * 3 + 1] = (seededRandom(i * 3 + 2) - 0.5) * 15;
+    pos[i * 3 + 2] = (seededRandom(i * 3 + 3) - 0.5) * 15;
+  }
+  return pos;
+}
+
+const particlePositions = generatePositions(200);
+
 function Particles() {
-  const count = 200;
-  const positions = useMemo(() => {
-    const pos = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 15;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 15;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 15;
-    }
-    return pos;
-  }, []);
+  const positions = particlePositions;
 
   const ref = useRef<THREE.Points>(null);
 
